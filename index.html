@@ -8,7 +8,8 @@
     />
     <link rel="icon" type="image/svg+xml" href="/lapa.svg" />
     <meta name="theme-color" content="#146952" />
-    <link rel="stylesheet" href="/fonts/shantell.css"><title>Лапа — переводчик животных</title>
+    <link rel="stylesheet" href="/fonts/shantell.css" />
+    <title>Лапа — переводчик животных</title>
     <script>
       // Decide before first paint so returning visitors never see the introduction.
       try {
@@ -33,7 +34,9 @@
         }
         #intro button {
           display: inline-flex;
-          font: 700 15px "Shantell Sans", sans-serif;
+          font:
+            700 15px "Shantell Sans",
+            sans-serif;
           color: #fff;
           background: #146952;
           padding: 14px 30px;
@@ -45,7 +48,9 @@
         #intro small {
           display: block;
           color: #526960;
-          font: 14px/1.5 "Shantell Sans", sans-serif;
+          font:
+            14px/1.5 "Shantell Sans",
+            sans-serif;
         }
         #intro {
           cursor: pointer;
@@ -157,15 +162,17 @@
           ><img src="/lapa.svg" width="75" height="75" alt="" />ЛАПА</strong
         >
         <p>
-          Выберите питомца и отметьте, что он делает. Лапа подскажет, что это
-          может значить и почему.
+          Почему кошка трётся о ноги, а кролик стучит лапой? Отметьте, что
+          делает ваш питомец. Лапа поможет понять его поведение.
         </p>
         <div class="steps" aria-hidden="true">
           <img src="/step.svg" alt="" /><img src="/step.svg" alt="" />
         </div>
         <button type="button">Продолжить</button>
-        <small>Коснитесь экрана или нажмите любую клавишу</small>
-        <noscript>Включите JavaScript для работы переводчика.</noscript>
+        <small>Нажмите любую клавишу или коснитесь экрана</small>
+        <noscript
+          >Чтобы открыть переводчик, включите JavaScript в браузере.</noscript
+        >
       </div>
     </div>
     <div id="root" inert></div>
@@ -189,7 +196,7 @@
         else {
           intro.querySelector("button").focus({ preventScroll: true });
           window.addEventListener("keydown", enter);
-          intro.addEventListener("mousedown", event => {
+          intro.addEventListener("mousedown", (event) => {
             if (event.button === 1) enter(event);
           });
           for (const name of ["click", "auxclick", "contextmenu"])
@@ -200,6 +207,3 @@
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
-
-
-

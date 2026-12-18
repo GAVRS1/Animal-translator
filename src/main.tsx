@@ -17,7 +17,13 @@ import {
   MessageCircle,
   Info,
 } from "lucide-react";
-import { analyze, rate, type Votes, type Animal } from "./engine.ts";
+import {
+  analyze,
+  rate,
+  restoreLabels,
+  type Votes,
+  type Animal,
+} from "./engine.ts";
 import { Pet } from "./Pet";
 
 import "./style.css";
@@ -34,7 +40,7 @@ function restore() {
       )
     )
       throw Error();
-    return { votes: x as Votes, error: false };
+    return { votes: restoreLabels(x as Votes), error: false };
   } catch {
     return { votes: {}, error: true };
   }
@@ -112,15 +118,14 @@ function App({ db }: { db: Animal[] }) {
     const next = rate(votes, best.id, d);
     persist(next);
     tell(
-      "«" +
-        best.title +
-        "» · " +
-        signed(best.offset) +
-        " → " +
-        signed(next[best.id]) +
-        (next[best.id] === best.offset
-          ? " · Достигнут предел"
-          : " · Оценка учтена"),
+      next[best.id] === best.offset
+        ? "Вы уже поставили предельную оценку"
+        : "Оценка перевода «" +
+            best.title +
+            "» изменилась с " +
+            signed(best.offset) +
+            " до " +
+            signed(next[best.id]),
     );
   }
   return (
@@ -140,9 +145,9 @@ function App({ db }: { db: Animal[] }) {
               <BookOpen />
               Источники
             </button>
-            <button onClick={() => show("Адаптация")}>
+            <button onClick={() => show("Мои оценки")}>
               <SlidersHorizontal />
-              Адаптация
+              Мои оценки
             </button>
           </div>
         </nav>
@@ -163,7 +168,7 @@ function App({ db }: { db: Animal[] }) {
           <section className="box">
             <div className="choose">
               <div className="flex justify-between items-center">
-                <h2>Кто ваш питомец?</h2>
+                <h2>Выберите питомца</h2>
                 <button className="muted" onClick={() => clear()}>
                   <RotateCcw />
                   Очистить
@@ -204,14 +209,14 @@ function App({ db }: { db: Animal[] }) {
                 {n === 5 ? "красноухая черепаха" : a.name.toLowerCase()}?
               </h2>
               {group(a.signals)}
-              <h2>В какой ситуации?</h2>
+              <h2>Что происходит вокруг?</h2>
               {group(a.contexts, true)}
               <p className="hint mobileOnly" role="status">
                 {!signals.length
-                  ? "Отметьте хотя бы один признак."
+                  ? "Выберите, что делает питомец"
                   : !best
-                    ? "Уточните ситуацию или добавьте признак."
-                    : "Можно посмотреть перевод."}
+                    ? "Добавьте ещё один признак или выберите ситуацию"
+                    : "Перевод готов"}
               </p>
             </div>
           </section>
@@ -222,7 +227,6 @@ function App({ db }: { db: Animal[] }) {
                   <MessageCircle />
                   Перевод
                 </strong>
-                <small>● Автоматически</small>
               </div>
               <motion.div
                 key={n + "-" + best?.title}
@@ -231,7 +235,7 @@ function App({ db }: { db: Animal[] }) {
                 className="hero"
               >
                 <Pet n={n} mood={best?.mood} />
-                <div>{best ? "«" + best.title + "»" : "Расскажите больше"}</div>
+                <div>{best ? best.title : "Пока непонятно"}</div>
               </motion.div>
             </div>
             <article>
@@ -259,12 +263,12 @@ function App({ db }: { db: Animal[] }) {
                   </div>
                   <details>
                     <summary>
-                      Как получен результат <ChevronDown />
+                      Почему такой перевод? <ChevronDown />
                     </summary>
                     <p>
-                      Баллы показывают совпадение с правилами. От 2 — низкая
-                      уверенность, от 5 — средняя, от 7 — высокая. Это условная
-                      шкала, а не вероятность.
+                      Чем больше баллов, тем лучше подходит версия. Уверенность
+                      низкая при 2–4 баллах, средняя при 5–6 и высокая от 7.
+                      Ваши оценки влияют только на порядок версий.
                     </p>
                     {results.map((r) => (
                       <div className="math" key={r.id}>
@@ -275,7 +279,7 @@ function App({ db }: { db: Animal[] }) {
                           </div>
                         ))}
                         <div>
-                          Баллы с поправкой{" "}
+                          С учётом оценок{" "}
                           <span>
                             {r.score} + ({signed(r.offset)}) ={" "}
                             {r.score + r.offset}
@@ -284,9 +288,9 @@ function App({ db }: { db: Animal[] }) {
                       </div>
                     ))}
                   </details>
-                  <h3>Другие объяснения</h3>
+                  <h3>Другие версии</h3>
                   {results.length < 2 ? (
-                    <p className="sub">Других совпадений недостаточно.</p>
+                    <p className="sub">Пока подходит только одна версия.</p>
                   ) : (
                     results.slice(1).map((r) => (
                       <details key={r.id}>
@@ -305,10 +309,10 @@ function App({ db }: { db: Animal[] }) {
               ) : (
                 <p>
                   {signals.length === 0
-                    ? "Выберите хотя бы один признак поведения."
+                    ? "Отметьте, что делает питомец. Можно выбрать несколько вариантов."
                     : signals.length === 1 && ctx < 0
-                      ? "Одного признака мало. Добавьте ещё один или укажите ситуацию."
-                      : "Недостаточно данных для вывода. Проверьте сочетание признаков."}
+                      ? "Одного признака мало. Что ещё делает питомец и что происходит рядом?"
+                      : "Пока ни одна версия не подходит. Попробуйте уточнить, что происходило в этот момент."}
                 </p>
               )}
               <a href={a.url} target="_blank" rel="noreferrer">
@@ -318,7 +322,7 @@ function App({ db }: { db: Animal[] }) {
               </a>
               {best && (
                 <div className="feedback">
-                  Полезный перевод?
+                  Перевод помог?
                   <button aria-label="Полезно" onClick={() => vote(1)}>
                     <ThumbsUp />
                   </button>
@@ -330,8 +334,8 @@ function App({ db }: { db: Animal[] }) {
               {notice && <p className="sub">{notice}</p>}
               {error && (
                 <p role="alert">
-                  Хранилище недоступно или данные повреждены. Проверьте
-                  настройки браузера.
+                  Не удалось прочитать или сохранить оценки. Проверьте,
+                  разрешает ли браузер хранить данные сайта.
                 </p>
               )}
             </article>
@@ -339,7 +343,7 @@ function App({ db }: { db: Animal[] }) {
         </div>
         <footer>
           <Info />
-          Трактовки приблизительны и не заменяют консультацию ветеринара.
+          Если вас беспокоит здоровье питомца, обратитесь к ветеринару.
         </footer>
         <div className="mobileOnly actions">
           {page > 0 && (
@@ -370,8 +374,8 @@ function App({ db }: { db: Animal[] }) {
           {panel === "Источники" ? (
             <>
               <p>
-                Основа правил — материалы о поведении животных. Баллы и пороги
-                подобраны для прототипа.
+                Здесь можно прочитать о повадках каждого питомца. Описания мы
+                взяли из этих материалов, а баллы подобрали сами.
               </p>
               {db.map((p) => (
                 <a key={p.name} href={p.url} target="_blank" rel="noreferrer">
@@ -383,29 +387,32 @@ function App({ db }: { db: Animal[] }) {
           ) : (
             <>
               <p>
-                Оценка «Полезно» добавляет 1 балл, «Не полезно» вычитает 1.
-                Пределы от −2 до +2. Меняется только порядок версий одного
-                уровня уверенности при тех же признаках и ситуации.
+                Нажмите на палец вверх, чтобы добавить балл, или на палец вниз,
+                чтобы снять балл. Оценка может меняться от −2 до +2.
               </p>
-              <p>Поправки хранятся в этом браузере на этом сайте.</p>
+              <p>
+                При одинаковом уровне уверенности Лапа сначала покажет версию с
+                большей суммой баллов. Оценка действует только для тех же
+                признаков и ситуации в этом браузере.
+              </p>
               {Object.entries(votes).map(([id, v]) => (
                 <div className="math" key={id}>
                   {id} <strong>{signed(v)}</strong>
                 </div>
               ))}
               {!Object.keys(votes).length && (
-                <p>Оценок пока нет. Все поправки равны нулю.</p>
+                <p>Здесь появятся переводы, которые вы оцените.</p>
               )}
               <button
                 className="chip"
                 onClick={() => {
                   persist({});
-                  tell("Поправки сброшены");
+                  tell("Оценки сброшены");
                   show("");
                 }}
               >
                 <RotateCcw />
-                Сбросить адаптацию
+                Сбросить оценки
               </button>
             </>
           )}
@@ -424,11 +431,10 @@ function Load() {
     return (
       <main className="wrap">
         <button onClick={() => location.reload()}>
-          Не удалось загрузить правила. Повторить
+          Не удалось открыть переводчик. Попробовать снова
         </button>
       </main>
     );
   return db ? <App db={db} /> : null;
 }
 createRoot(document.getElementById("root")!).render(<Load />);
-
