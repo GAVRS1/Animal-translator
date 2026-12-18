@@ -1,0 +1,402 @@
+@import "tailwindcss";
+body {
+  font:
+    550 15px/1.5 "Manrope Variable",
+    sans-serif;
+  color: #203a35;
+  background: #f7f7f0;
+  --green: #146952;
+  --line: #e1e7e1;
+}
+.wrap {
+  width: min(1110px, 94%);
+  margin: auto;
+}
+header {
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+nav {
+  height: 74px;
+}
+.brand,
+button,
+a,
+strong,
+summary,
+h2,
+.confidence,
+.feedback,
+footer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.brand {
+  font-size: 27px;
+  font-weight: 850;
+  letter-spacing: -1px;
+}
+.brand i,
+.pet i,
+b {
+  display: grid;
+  place-items: center;
+  background: var(--green);
+  color: white;
+  width: 40px;
+  height: 40px;
+  border-radius: 14px;
+}
+button,
+summary,
+a {
+  cursor: pointer;
+  font-weight: 700;
+  transition: 0.18s;
+}
+button:hover,
+a:hover,
+summary:hover {
+  color: #168662;
+}
+button:active {
+  transform: scale(0.97);
+}
+nav button,
+.muted,
+.chip,
+.feedback button {
+  font-size: 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+}
+svg.lucide {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+.brand svg.lucide {
+  width: 25px;
+  height: 25px;
+}
+h1 {
+  font-size: clamp(29px, 4vw, 46px);
+  letter-spacing: -0.05em;
+  line-height: 1.15;
+  font-weight: 830;
+  margin: 35px 0 9px;
+}
+.lead {
+  font-size: 17px;
+  color: #60716c;
+  margin-bottom: 27px;
+}
+.box,
+dialog {
+  background: white;
+  border-radius: 25px;
+  box-shadow: 0 4px 16px #28493b06;
+  border: 1px solid var(--line);
+  overflow: hidden;
+}
+section,
+article,
+dialog {
+  padding: 27px;
+}
+h2 {
+  font-weight: 800;
+  font-size: 19px;
+  letter-spacing: -0.03em;
+  margin-bottom: 16px;
+}
+section > h2 {
+  margin-top: 27px;
+}
+b {
+  background: #e5f4ec;
+  color: var(--green);
+  font-size: 14px;
+  width: 28px;
+  height: 28px;
+}
+.muted {
+  padding: 4px;
+  color: #657771;
+  border: none;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+.pet {
+  position: relative;
+  flex-direction: column;
+  border-radius: 18px;
+  padding: 3px 0 12px;
+  gap: 0;
+  border: 2px solid transparent;
+  font-size: 16px;
+}
+.pet svg:first-child {
+  width: 90px;
+  height: 84px;
+}
+.pet i {
+  position: absolute;
+  right: 9px;
+  top: 9px;
+  width: 21px;
+  height: 21px;
+}
+.pet i svg:first-child {
+  width: 14px;
+  height: 14px;
+}
+.p0 {
+  background: #ffefd6;
+}
+.p1 {
+  background: #fae3d8;
+}
+.p2 {
+  background: #ebe7fa;
+}
+.pet[aria-pressed="true"],
+.pet:hover,
+.chip:hover {
+  border-color: var(--green);
+}
+.chip {
+  font-weight: 630;
+  gap: 6px;
+  padding: 9px 13px;
+}
+.chip svg.lucide {
+  width: 15px;
+}
+.chip[aria-pressed="true"] {
+  background: var(--green);
+  color: white;
+  border-color: var(--green);
+}
+.top {
+  background: #c9efda;
+  padding: 21px 26px 8px;
+  color: #134e3f;
+}
+.top strong {
+  font-size: 18px;
+  font-weight: 800;
+}
+small {
+  font-size: 12px;
+  color: #326653;
+  font-weight: 700;
+}
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 5px 0;
+}
+.hero svg {
+  width: 31%;
+  transform: rotate(-7deg);
+}
+.hero div {
+  position: relative;
+  border-radius: 22px;
+  background: white;
+  padding: 15px 20px;
+  font-size: 24px;
+  font-weight: 820;
+  letter-spacing: -0.04em;
+  line-height: 1.2;
+}
+.hero div:before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  bottom: 15px;
+  border: 11px solid transparent;
+  border-bottom-color: white;
+}
+article {
+  padding-top: 21px;
+}
+article p,
+dialog p {
+  color: #4d625b;
+  line-height: 1.65;
+}
+.confidence {
+  justify-content: space-between;
+  margin: 19px 0 12px;
+  font-size: 14px;
+}
+.confidence strong,
+a {
+  color: var(--green);
+}
+.confidence i {
+  width: 18px;
+  height: 7px;
+  background: #17936e;
+  border-radius: 6px;
+}
+details {
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+}
+summary {
+  padding: 12px 0;
+  list-style: none;
+}
+summary small,
+summary svg {
+  margin-left: auto;
+}
+summary small + svg {
+  margin: 0;
+}
+details[open] summary svg {
+  transform: rotate(180deg);
+}
+details p {
+  padding-bottom: 10px;
+}
+h3 {
+  font-size: 17px;
+  font-weight: 800;
+  margin-top: 19px;
+}
+a {
+  width: fit-content;
+  font-size: 14px;
+  margin: 18px 0;
+}
+.feedback {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+  font-weight: 700;
+  font-size: 14px;
+}
+.feedback button {
+  padding: 10px;
+}
+.feedback button:first-child {
+  margin-left: auto;
+}
+.math,
+.sub {
+  background: #f2f7f4;
+  padding: 12px;
+  border-radius: 12px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.math div {
+  display: flex;
+  justify-content: space-between;
+}
+footer {
+  justify-content: center;
+  font-size: 13px;
+  color: #61716c;
+  padding: 24px;
+}
+dialog {
+  margin: auto;
+  max-width: min(460px, 92vw);
+  color: inherit;
+  overflow: auto;
+}
+dialog p {
+  margin: 14px 0;
+}
+dialog h2 {
+  margin: 0;
+}
+dialog::backdrop {
+  background: #122c2866;
+}
+@media (max-width: 650px) {
+  .brand {
+    font-size: 20px;
+    gap: 5px;
+  }
+  .brand i {
+    width: 31px;
+    height: 31px;
+    border-radius: 10px;
+  }
+  nav button {
+    padding: 9px 5px;
+    border: none;
+    font-size: 12px;
+    gap: 4px;
+  }
+  nav {
+    height: 60px;
+  }
+  .lead {
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+  h1 {
+    margin-top: 24px;
+  }
+  section,
+  article,
+  .top {
+    padding: 16px;
+  }
+  h2 {
+    font-size: 16px;
+  }
+  .pet svg:first-child {
+    width: 70px;
+    height: 68px;
+  }
+  .pet i {
+    right: 3px;
+    top: 3px;
+  }
+  .pet {
+    font-size: 14px;
+  }
+  .chip {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .hero div {
+    font-size: 19px;
+  }
+  .muted {
+    font-size: 12px;
+    gap: 3px;
+  }
+  .top {
+    padding-bottom: 0;
+  }
+  footer {
+    padding: 17px 4px;
+  }
+  .box {
+    border-radius: 19px;
+  }
+}
+@media (max-width: 365px) {
+  nav button svg.lucide,
+  .muted svg {
+    display: none;
+  }
+  .chip {
+    font-size: 12px;
+  }
+  .hero div {
+    font-size: 17px;
+  }
+}
