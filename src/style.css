@@ -400,3 +400,117 @@ dialog::backdrop {
     font-size: 17px;
   }
 }
+.p3 {
+  background: #d7f3ee;
+}
+.p4 {
+  background: #ffeadf;
+}
+.p5 {
+  background: #e4f2c9;
+}
+.pet {
+  padding: 0 0 8px;
+  isolation: isolate;
+}
+.pet .portrait:first-child {
+  width: 80px;
+  height: 72px;
+}
+.hero .portrait {
+  flex: none;
+  transform: rotate(-3deg);
+}
+.hero .curious {
+  transform: rotate(10deg);
+}
+.hero .worried {
+  transform: rotate(-8deg);
+}
+.hero .stern {
+  transform: rotate(0);
+}
+.hero div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 1024px) {
+  aside {
+    position: sticky;
+    top: 15px;
+  }
+}
+@media (max-width: 650px) {
+  .pet .portrait:first-child {
+    width: 62px;
+    height: 60px;
+  }
+  .pet i {
+    width: 16px;
+    height: 16px;
+    top: 3px;
+    right: 3px;
+  }
+  .pet {
+    font-size: 13px;
+  }
+  .hero {
+    gap: 12px;
+  }
+  .hero div {
+    padding: 12px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero .portrait {
+    animation: nod 0.5s ease-out;
+  }
+  .hero .happy {
+    animation: hop 0.55s ease-out;
+  }
+  .hero .alert {
+    animation: surprise 0.4s ease-out;
+  }
+  .hero .eyes {
+    animation: blink 4.7s ease-in-out infinite;
+    transform-origin: 0 0;
+  }
+  .pet:hover .portrait {
+    transform: translateY(-2px);
+  }
+  .pet .portrait {
+    transition: transform 0.2s;
+  }
+}
+@keyframes blink {
+  0%,
+  44%,
+  48%,
+  100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes nod {
+  0% {
+    transform: rotate(0);
+  }
+  45% {
+    transform: translateY(4px) rotate(5deg);
+  }
+}
+@keyframes hop {
+  35% {
+    transform: translateY(-8px) rotate(5deg);
+  }
+  70% {
+    transform: translateY(2px) rotate(-5deg);
+  }
+}
+@keyframes surprise {
+  40% {
+    transform: scale(1.06);
+  }
+}

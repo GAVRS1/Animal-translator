@@ -160,7 +160,7 @@ function App({ db }: { db: Animal[] }) {
                     if (n !== i) clear(i);
                   }}
                 >
-                  <Pet n={i} />
+                  <Pet n={i} mood={n === i ? best?.mood : undefined} />
                   {pet.name}
                   {n === i && (
                     <i>
@@ -171,7 +171,8 @@ function App({ db }: { db: Animal[] }) {
               ))}
             </div>
             <h2>
-              <b>2</b>Что делает {a.name.toLowerCase()}?
+              <b>2</b>Что делает{" "}
+              {n === 5 ? "красноухая черепаха" : a.name.toLowerCase()}?
             </h2>
             {group(a.signals)}
             <h2>
@@ -194,7 +195,7 @@ function App({ db }: { db: Animal[] }) {
                 animate={{ opacity: 1, y: 0 }}
                 className="hero"
               >
-                <Pet n={n} />
+                <Pet n={n} mood={best?.mood} />
                 <div>{best ? "«" + best.title + "»" : "Расскажите больше"}</div>
               </motion.div>
             </div>

@@ -1,83 +1,245 @@
-// Original vector portraits share a muzzle and eyes.
-export function Pet({ n }: { n: number }) {
-  const fur = ["#f5a450", "#c57c48", "#aaa9c2"][n],
-    ink = "#302820";
+const ink = "#362a29";
+const coats = [
+  "#ffae58",
+  "#d18a51",
+  "#c7bed7",
+  "#6bc99d",
+  "#bb7146",
+  "#97ce74",
+];
+const shapes = [
+  "M24 92Q24 85 27 76L26 36Q26 24 36 30L62 47Q80 43 98 47L124 30Q134 24 134 36L133 76Q136 85 136 92C136 150 24 150 24 92Z",
+  "M31 92C31 20 129 20 129 92C129 150 31 150 31 92Z",
+  "M29 96C29 32 131 32 131 96C131 151 29 151 29 96Z",
+  "M28 85C28 14 132 14 132 85C132 154 28 154 28 85Z",
+  "M40 72C40 8 120 8 120 72Q120 89 112 112Q80 125 48 112Q40 89 40 72Z",
+  "M20 89C20 24 140 24 140 89C140 148 20 148 20 89Z",
+];
+export function Pet({ n, mood = "neutral" }: { n: number; mood?: string }) {
+  const horse = n === 4,
+    bird = n === 3,
+    turtle = n === 5,
+    happy = mood === "happy",
+    calm = mood === "calm",
+    worried = mood === "worried",
+    stern = mood === "stern",
+    alert = mood === "alert",
+    curious = mood === "curious";
+  const y = horse ? 77 : n === 2 ? 91 : 84,
+    x = horse ? 58 : turtle ? 50 : 55;
   return (
     <svg
-      aria-hidden
+      key={mood}
+      aria-hidden="true"
+      className={"portrait " + mood}
       viewBox="0 0 160 150"
-      fill={fur}
+      fill={coats[n]}
       stroke={ink}
       strokeWidth="3.6"
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      {n === 2 && (
+      {[0, 1].map((side) => (
+        <g
+          key={side}
+          transform={side ? "translate(160 0) scale(-1 1)" : undefined}
+        >
+          {n === 1 && (
+            <path
+              d="M66 54C36 27 23 50 11 86C2 112 31 124 46 99Z"
+              fill="#915333"
+            />
+          )}
+          {n === 2 && (
+            <>
+              <path d="M48 75C3 1 61 -21 74 61Z" />
+              <path d="M54 62C26 6 55 14 65 62Z" fill="#fa9a9e" stroke="none" />
+            </>
+          )}
+          {horse && (
+            <>
+              <path d="M42 61Q25 39 36 12Q58 19 63 48Z" />
+              <path
+                d="M43 49Q36 34 40 23L55 47Z"
+                fill="#733d30"
+                stroke="none"
+              />
+            </>
+          )}
+          {turtle && (
+            <>
+              <path d="M80 141H23C7 141 7 103 31 80L80 96" fill="#447e53" />
+              <path
+                d="M37 120L28 141M36 122L13 118"
+                fill="none"
+                stroke="#28573d"
+                strokeWidth="3"
+              />
+            </>
+          )}
+        </g>
+      ))}
+      {bird && <path d="M68 49Q68 30 48 18Q71 13 83 30Q86 18 105 13L96 48" />}
+      <path d={shapes[n]} />
+      {n === 0 && (
         <>
-          <path d="M56 77C7 -2 57 -22 77 65L86 67C99 -22 153 -4 105 81Z" />
           <path
-            d="M59 60Q36 3 55 31L71 65M92 65Q117 3 112 37L102 67"
+            d="M36 64L35 40L54 53M124 64L125 40L106 53"
+            fill="#fa8080"
             stroke="none"
-            fill="#ffb5ab"
+          />
+          <path
+            d="M68 51L70 60M80 50V64M92 51L90 60"
+            stroke="#c06a30"
+            strokeWidth="5"
+          />
+          <path
+            d="M44 104L33 103M47 111L37 115M116 104L127 103M113 111L123 115"
+            strokeWidth="3"
           />
         </>
       )}
       {n === 1 && (
-        <path
-          d="M54 54Q31 32 12 95Q8 126 43 118L120 119Q158 125 146 86Q126 33 104 55"
-          fill="#87502f"
-        />
+        <path d="M73 40Q80 38 87 40L94 103H66Z" stroke="none" fill="#fff3db" />
       )}
-      <path
-        d={
-          n === 0
-            ? "M30 89Q26 67 31 39Q32 31 40 36L64 53Q80 49 97 53L121 35Q130 30 130 44L131 89C151 150 10 151 30 89Z"
-            : "M33 95C37 31 124 31 127 95C142 150 15 150 33 95Z"
-        }
-      />
-      {n === 0 ? (
+      {horse && (
         <>
+          <path d="M71 50L75 105H85L89 50" fill="#ffefce" stroke="none" />
           <path
-            fill="#f98379"
-            stroke="none"
-            d="M39 66L39 46L55 58M106 58L122 46L122 68"
-          />
-          <path
-            d="M65 56L69 67M80 54V69M94 56L91 66"
-            stroke="#ae5728"
-            strokeWidth="6"
+            d="M44 50C51 21 86 13 111 34Q96 36 88 50L85 42Q68 55 44 50Z"
+            fill="#623629"
           />
         </>
-      ) : n === 1 ? (
-        <path fill="#fff3dc" stroke="none" d="M72 50L66 91H94L85 50Z" />
-      ) : null}
-      <path
-        d="M47 115Q46 99 70 95Q80 84 90 95Q114 99 113 115Q112 132 80 133Q47 132 47 115"
-        fill="#fff7df"
-        stroke="none"
-      />
-      {[57, 103].map((x) => (
-        <g key={x}>
-          <ellipse cx={x} cy="88" rx="5" ry="7" fill={ink} />
-          <circle cx={x - 1} cy="86" r="2" fill="white" stroke="none" />
-          <ellipse
-            cx={x + (x < 80 ? -10 : 10)}
-            cy="102"
-            rx="8"
-            ry="4.5"
-            stroke="none"
-            fill="#fa9181"
+      )}
+      {bird && (
+        <path
+          d="M80 72C45 28 20 94 49 115Q80 140 111 115C140 94 115 28 80 72"
+          stroke="none"
+          fill="#fff0b3"
+        />
+      )}
+      {turtle && (
+        <>
+          <path
+            d="M31 94L40 100M129 94L120 100"
+            stroke="#d85541"
+            strokeWidth="7"
           />
+          <path
+            d="M70 58L72 56M80 54V51M90 58L88 56"
+            stroke="#57934b"
+            strokeWidth="5"
+          />
+        </>
+      )}
+      {n < 3 && (
+        <ellipse
+          cx="80"
+          cy="111"
+          rx="28"
+          ry="18"
+          stroke="none"
+          fill="#fff6e3"
+        />
+      )}
+      {[x, 160 - x].map((cx, i) => (
+        <g key={cx} transform={"translate(" + cx + " " + y + ")"}>
+          {(stern || worried || alert || (curious && i === 1)) && (
+            <path
+              transform={i ? "scale(-1 1)" : undefined}
+              d={
+                stern
+                  ? "M-8 -18L7 -12"
+                  : worried
+                    ? "M-8 -13Q1 -13 7 -19"
+                    : "M-7 -16Q0 -21 7 -16"
+              }
+              fill="none"
+              strokeWidth="3"
+            />
+          )}
+          <g className="eyes">
+            {happy || calm ? (
+              <path
+                d={happy ? "M-8 2Q0 -10 8 2" : "M-8 -1Q0 7 8 -1"}
+                fill="none"
+                strokeWidth="4.4"
+              />
+            ) : (
+              <g stroke="none">
+                <ellipse rx={alert ? 8 : 6.4} ry={alert ? 10 : 8} fill={ink} />
+                <circle cx={curious ? 1 : -2} cy="-3" r="2.2" fill="white" />
+              </g>
+            )}
+          </g>
+          {!horse && !turtle && (
+            <ellipse
+              cx={i ? 7 : -7}
+              cy="14"
+              rx="7"
+              ry="4"
+              fill={bird ? "#ff8b49" : "#f68179"}
+              stroke="none"
+            />
+          )}
         </g>
       ))}
-      {n === 1 && <path d="M72 111Q72 136 89 123L90 110" fill="#fa8079" />}
-      <path
-        d="M74 98Q80 95 86 98Q86 101 80 104Q74 101 74 98"
-        fill={n === 1 ? ink : "#f68d81"}
-      />
-      <path d="M80 104V110M69 109Q73 118 80 110Q88 118 91 109" fill="none" />
-      {n === 0 && (
-        <path d="M39 105L16 102M40 112L20 118M121 105L144 102M120 112L140 118" />
+      {bird ? (
+        <>
+          <path d="M68 99Q80 141 92 99" fill="#c15b28" />
+          <path
+            d="M66 100C66 81 94 81 94 100Q85 101 80 112Q75 101 66 100Z"
+            fill="#ffb534"
+          />
+        </>
+      ) : (
+        <>
+          {horse && <ellipse cx="80" cy="113" rx="33" ry="23" fill="#ffcf9f" />}
+          {horse || turtle ? (
+            [67, 93].map((cx) => (
+              <ellipse
+                key={cx}
+                cx={cx}
+                cy={horse ? 108 : 95}
+                rx={horse ? 3 : 2}
+                ry={horse ? 4 : 2.5}
+                stroke="none"
+                fill={ink}
+              />
+            ))
+          ) : (
+            <path
+              d="M73 102C71 97 89 97 87 102Q80 113 73 102Z"
+              fill={n === 1 ? ink : "#f68d81"}
+              strokeWidth="2.7"
+            />
+          )}
+          <g
+            transform={
+              "translate(80 " + (horse ? 122 : turtle ? 111 : 115) + ")"
+            }
+            fill="none"
+            strokeWidth="3.2"
+          >
+            {alert ? (
+              <ellipse rx="4" ry="5" fill={ink} />
+            ) : (
+              <path
+                d={
+                  worried
+                    ? "M-8 2Q0 -5 8 2"
+                    : stern
+                      ? "M-8 0H8"
+                      : happy
+                        ? "M-12 -2Q0 11 12 -2"
+                        : curious
+                          ? "M-6 0Q1 4 9 -3"
+                          : "M-8 0Q0 6 8 0"
+                }
+              />
+            )}
+          </g>
+        </>
       )}
     </svg>
   );
