@@ -1,7 +1,7 @@
 @import "tailwindcss";
 body {
   font:
-    550 15px/1.5 "Manrope Variable",
+    550 15px/1.5 "Shantell Sans",
     sans-serif;
   color: #203a35;
   background: #f7f7f0;
@@ -34,7 +34,7 @@ footer {
 }
 .brand {
   font-size: 27px;
-  font-weight: 900;
+  font-weight: 800;
   letter-spacing: -1px;
 }
 .pet i {
@@ -509,13 +509,13 @@ header {
   padding-top: env(safe-area-inset-top);
 }
 nav .brand {
-  font-family: system-ui, sans-serif;
+  font-family: "Shantell Sans", sans-serif;
   font-style: italic;
   background: none;
   border: none;
   padding: 0;
   letter-spacing: -0.05em;
-  font-weight: 900;
+  font-weight: 800;
   font-size: 25px;
 }
 .brand img {
@@ -727,4 +727,5 @@ dialog {
     min-height: 44px;
   }
 }
+
 

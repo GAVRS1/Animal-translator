@@ -19,7 +19,7 @@ import {
 } from "lucide-react";
 import { analyze, rate, type Votes, type Animal } from "./engine.ts";
 import { Pet } from "./Pet";
-import "@fontsource-variable/manrope";
+
 import "./style.css";
 const storage = "lapa:feedback:v1";
 function restore() {
@@ -431,3 +431,4 @@ function Load() {
   return db ? <App db={db} /> : null;
 }
 createRoot(document.getElementById("root")!).render(<Load />);
+

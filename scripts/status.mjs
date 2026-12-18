@@ -3,10 +3,10 @@ export function statusPage(code) {
   const title = lost ? "Страница не найдена" : "Слишком много запросов";
   return `<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${code} · ${title} — ЛАПА</title>
-<style>
-*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100svh;background:#f7f7f0;color:#203a35;text-align:center;font:16px/1.5 system-ui,sans-serif}
+<link rel="stylesheet" href="/fonts/font.css"><style>
+*{box-sizing:border-box}body{margin:0;display:grid;place-items:center;min-height:100svh;background:#f7f7f0;color:#203a35;text-align:center;font:16px/1.5 "Shantell Sans",sans-serif}
 main{padding:24px;width:min(100%,520px)}
-header{font-style:italic;display:flex;justify-content:center;align-items:center;gap:7px;font-size:23px;font-weight:900}header svg{width:44px}
+header{font-style:italic;display:flex;justify-content:center;align-items:center;gap:7px;font-size:23px;font-weight:800}header svg{width:44px}
 strong{font-size:clamp(72px,16vw,110px);line-height:1;letter-spacing:-.06em;color:#146952}
 h1{font-size:clamp(24px,5vw,32px);line-height:1.2;letter-spacing:-.04em;margin:16px 0}
 p{color:#526a61;max-width:350px;margin:auto}a{display:inline-block;background:#146952;color:white;text-decoration:none;padding:14px 26px;border-radius:32px;font-weight:700;margin-top:26px}
@@ -22,4 +22,5 @@ div svg+svg{animation-delay:${lost?"-.12s":"-.45s"}}
 <a href="/">${lost ? "Выбрать питомца" : "Вернуться к переводчику"}</a></main>
 <script>if(location.hostname==='gavrs1.github.io')document.querySelector('a').href='/Animal-translator/'</script></html>`;
 }
+
 
