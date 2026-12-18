@@ -2,11 +2,138 @@
 <html lang="ru">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <link rel="icon" type="image/svg+xml" href="/lapa.svg" />
+    <meta name="theme-color" content="#146952" />
     <title>Лапа — переводчик животных</title>
   </head>
   <body>
-    <div id="root">Загружаем справочник…</div>
+    <div id="intro" role="status">
+      <style>
+        body {
+          margin: 0;
+        }
+        #intro {
+          position: fixed;
+          inset: 0;
+          display: grid;
+          place-items: center;
+          background: #f7f7f0;
+          color: #203a35;
+          text-align: center;
+          font-family: system-ui, sans-serif;
+          overflow: auto;
+          z-index: 90;
+        }
+        #intro > div {
+          padding: 24px;
+          max-width: 415px;
+        }
+        #intro strong {
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          gap: 12px;
+          font-size: 48px;
+          letter-spacing: -0.05em;
+          font-weight: 900;
+        }
+        #intro p {
+          font-size: 18px;
+          line-height: 1.55;
+          margin: 16px 0;
+          color: #47675e;
+        }
+        #intro .steps {
+          position: relative;
+          height: 84px;
+          width: 210px;
+          margin: auto;
+        }
+        .steps img {
+          position: absolute;
+          width: 32px;
+          left: 8px;
+          top: 8px;
+          transform: rotate(80deg);
+          animation: walk 1.8s linear infinite;
+        }
+        .steps img + img {
+          top: 43px;
+          animation-delay: -1.5s; margin-left: 20px;
+          transform: rotate(100deg);
+        }
+        @keyframes walk {
+          0%,
+          100% {
+            opacity: 0;
+            left: 8px;
+          }
+          6%,
+          24% {
+            opacity: 1;
+            left: 8px;
+          }
+          31% {
+            opacity: 0;
+            left: 8px;
+          }
+          32% {
+            opacity: 0;
+            left: 80px;
+          }
+          39%,
+          58% {
+            opacity: 1;
+            left: 80px;
+          }
+          65% {
+            opacity: 0;
+            left: 80px;
+          }
+          66% {
+            opacity: 0;
+            left: 155px;
+          }
+          73%,
+          92% {
+            opacity: 1;
+            left: 155px;
+          }
+          99% {
+            opacity: 0;
+            left: 155px;
+          }
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .steps img {
+            animation: none;
+            left: 60px;
+          }
+          .steps img + img {
+            left: 110px;
+          }
+        }
+      </style>
+      <div>
+        <strong
+          ><img src="/lapa.svg" width="75" height="75" alt="" />ЛАПА</strong
+        >
+        <p>
+          Выберите питомца и отметьте, что он делает. Лапа подскажет, что это
+          может значить и почему.
+        </p>
+        <div class="steps" aria-hidden="true">
+          <img src="/step.svg" alt="" /><img src="/step.svg" alt="" />
+        </div>
+        <noscript>Включите JavaScript для работы переводчика.</noscript>
+      </div>
+    </div>
+    <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
+

@@ -2,7 +2,8 @@ import { useState, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { motion, MotionConfig } from "motion/react";
 import {
-  PawPrint,
+  ArrowRight,
+  ArrowLeft,
   BookOpen,
   SlidersHorizontal,
   Check,
@@ -41,6 +42,16 @@ function restore() {
 const initial = restore(),
   signed = (v: number) => (v > 0 ? "+" + v : String(v));
 function App({ db }: { db: Animal[] }) {
+  const [page, go] = useState(0);
+  function changePage(next: number) {
+    go(next);
+    window.scrollTo(0, 0);
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>("main")
+        ?.focus({ preventScroll: true }),
+    );
+  }
   const [n, setN] = useState(0),
     [signals, set] = useState<number[]>([0, 1]),
     [ctx, context] = useState(0);
@@ -116,12 +127,14 @@ function App({ db }: { db: Animal[] }) {
     <MotionConfig reducedMotion="user">
       <header>
         <nav className="wrap flex items-center justify-between">
-          <div className="brand">
-            <i>
-              <PawPrint size={25} fill="currentColor" />
-            </i>
-            Лапа
-          </div>
+          <button
+            className="brand"
+            aria-label="ЛАПА — к выбору питомца"
+            onClick={() => changePage(0)}
+          >
+            <img src={import.meta.env.BASE_URL + "lapa.svg"} alt="" />
+            ЛАПА
+          </button>
           <div className="flex gap-2">
             <button onClick={() => show("Источники")}>
               <BookOpen />
@@ -134,51 +147,77 @@ function App({ db }: { db: Animal[] }) {
           </div>
         </nav>
       </header>
-      <main className="wrap">
-        <h1>Переводчик животных</h1>
-        <p className="lead">
-          Отметьте, что делает питомец, и узнайте, что это может значить.
-        </p>
+      <main className="wrap" tabIndex={-1} data-page={page}>
+        <div className="progress mobileOnly" aria-label="Этапы перевода">
+          {["Питомец", "Признаки", "Перевод"].map((step, i) => (
+            <button
+              key={step}
+              onClick={() => changePage(i)}
+              aria-current={page === i ? "step" : undefined}
+            >
+              {step}
+            </button>
+          ))}
+        </div>
         <div className="grid lg:grid-cols-[1.13fr_1fr] gap-6 items-start">
           <section className="box">
-            <div className="flex justify-between items-center">
-              <h2>
-                <b>1</b>Кто ваш питомец?
-              </h2>
-              <button className="muted" onClick={() => clear()}>
-                <RotateCcw />
-                Очистить
-              </button>
-            </div>
-            <div className="grid grid-cols-3 gap-3">
-              {db.map((pet, i) => (
-                <button
-                  key={pet.name}
-                  className={"pet p" + i}
-                  aria-pressed={n === i}
-                  onClick={() => {
-                    if (n !== i) clear(i);
-                  }}
-                >
-                  <Pet n={i} mood={n === i ? best?.mood : undefined} />
-                  {pet.name}
-                  {n === i && (
-                    <i>
-                      <Check size={14} />
-                    </i>
-                  )}
+            <div className="choose">
+              <div className="flex justify-between items-center">
+                <h2>
+                  <b>1</b>Кто ваш питомец?
+                </h2>
+                <button className="muted" onClick={() => clear()}>
+                  <RotateCcw />
+                  Очистить
                 </button>
-              ))}
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                {db.map((pet, i) => (
+                  <button
+                    key={pet.name}
+                    className={"pet p" + i}
+                    aria-pressed={n === i}
+                    onClick={() => {
+                      if (n !== i) clear(i);
+                    }}
+                  >
+                    <Pet n={i} mood={n === i ? best?.mood : undefined} />
+                    {pet.name}
+                    {n === i && (
+                      <i>
+                        <Check size={14} />
+                      </i>
+                    )}
+                  </button>
+                ))}
+              </div>
             </div>
-            <h2>
-              <b>2</b>Что делает{" "}
-              {n === 5 ? "красноухая черепаха" : a.name.toLowerCase()}?
-            </h2>
-            {group(a.signals)}
-            <h2>
-              <b>3</b>В какой ситуации?
-            </h2>
-            {group(a.contexts, true)}
+            <div className="observe">
+              <div className="mobileOnly petRow">
+                <Pet n={n} mood={best?.mood} />
+                <strong>{a.name}</strong>
+                <button className="muted" onClick={() => clear()}>
+                  <RotateCcw />
+                  Очистить
+                </button>
+              </div>
+              <h2>
+                <b>2</b>Что делает{" "}
+                {n === 5 ? "красноухая черепаха" : a.name.toLowerCase()}?
+              </h2>
+              {group(a.signals)}
+              <h2>
+                <b>3</b>В какой ситуации?
+              </h2>
+              {group(a.contexts, true)}
+              <p className="hint mobileOnly" role="status">
+                {!signals.length
+                  ? "Отметьте хотя бы один признак."
+                  : !best
+                    ? "Уточните ситуацию или добавьте признак."
+                    : "Можно посмотреть перевод."}
+              </p>
+            </div>
           </section>
           <aside className="box" aria-live="polite">
             <div className="top">
@@ -200,6 +239,11 @@ function App({ db }: { db: Animal[] }) {
               </motion.div>
             </div>
             <article>
+              <p className="mobileOnly summary">
+                {[a.name, ...signals.map((i) => a.signals[i]), a.contexts[ctx]]
+                  .filter(Boolean)
+                  .join(" · ")}
+              </p>
               {best ? (
                 <>
                   <p>{best.detail}</p>
@@ -301,6 +345,18 @@ function App({ db }: { db: Animal[] }) {
           <Info />
           Трактовки приблизительны и не заменяют консультацию ветеринара.
         </footer>
+        <div className="mobileOnly actions">
+          {page > 0 && (
+            <button onClick={() => changePage(page - 1)}>
+              <ArrowLeft />
+              Назад
+            </button>
+          )}
+          <button onClick={() => changePage((page + 1) % 3)}>
+            {["Выбрать признаки", "Показать перевод", "К питомцам"][page]}
+            <ArrowRight />
+          </button>
+        </div>
       </main>
       {panel && (
         <dialog
@@ -366,20 +422,25 @@ function Load() {
   const [db, ready] = useState<Animal[]>(),
     [failed, fail] = useState(false);
   useEffect(() => {
-    import("./data.json").then((m) => ready(m.default)).catch(() => fail(true));
+    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? 0
+      : Math.max(0, 2100 - performance.now());
+    Promise.all([
+      import("./data.json"),
+      new Promise((resolve) => setTimeout(resolve, delay)),
+    ])
+      .then(([m]) => ready(m.default))
+      .catch(() => fail(true))
+      .finally(() => document.getElementById("intro")?.remove());
   }, []);
-  return db ? (
-    <App db={db} />
-  ) : (
-    <div className="wrap mt-20">
-      {failed ? (
+  if (failed)
+    return (
+      <main className="wrap">
         <button onClick={() => location.reload()}>
           Не удалось загрузить правила. Повторить
         </button>
-      ) : (
-        "Загружаем справочник…"
-      )}
-    </div>
-  );
+      </main>
+    );
+  return db ? <App db={db} /> : null;
 }
 createRoot(document.getElementById("root")!).render(<Load />);

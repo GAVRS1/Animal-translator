@@ -5,7 +5,7 @@
   "scripts": {
     "test": "node --test tests/*.mjs",
     "dev": "vite",
-    "build": "tsc --noEmit && vite build"
+    "build": "tsc --noEmit && vite build && node scripts/build-status.mjs"
   },
   "repository": {
     "type": "git",
