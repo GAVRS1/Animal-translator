@@ -3,3 +3,5 @@ dist/
 .netlify/
 .env*
 *.log
+
+/public/fonts/shantell.css

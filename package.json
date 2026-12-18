@@ -5,7 +5,9 @@
   "scripts": {
     "test": "node --test tests/*.mjs",
     "dev": "vite",
-    "build": "tsc --noEmit && vite build && node scripts/build-status.mjs"
+    "build": "tsc --noEmit && vite build && node scripts/build-status.mjs",
+    "predev": "node scripts/fonts.mjs",
+    "prebuild": "node scripts/fonts.mjs"
   },
   "repository": {
     "type": "git",
