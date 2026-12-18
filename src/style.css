@@ -727,3 +727,31 @@ dialog {
     min-height: 44px;
   }
 }
+
+article .scale {
+  font-size: 13px;
+  color: #51665e;
+  line-height: 1.45;
+  margin: 0 0 6px;
+}
+.math p {
+  padding: 5px 0 9px;
+}
+.math a {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+  margin: 10px 0 0;
+}
+.math div {
+  gap: 6px;
+}
+.math div span:last-child {
+  white-space: nowrap;
+}
+.math div:last-of-type {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+  padding-top: 6px;
+  font-weight: 700;
+}

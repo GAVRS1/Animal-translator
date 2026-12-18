@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/build-status.mjs",
     "predev": "node scripts/fonts.mjs",
-    "prebuild": "node scripts/fonts.mjs"
+    "prebuild": "node scripts/fonts.mjs",
+    "test:browser": "node scripts/browser-check.mjs"
   },
   "repository": {
     "type": "git",
@@ -31,6 +32,7 @@
     "@tailwindcss/vite": "^4.3.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "playwright": "^1.66.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.1.2",
     "vite": "^8.4.4"

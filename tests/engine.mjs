@@ -18,7 +18,7 @@ test("feedback changes ties only within a level", () => {
   assert.equal(analyze(a, [0, 10], {})[0].id, first.id);
   for (let i = 0; i < 5; i++) votes = rate(votes, first.id, -1);
   assert.equal(votes[first.id], -2);
-  assert.equal(analyze(a, [0, 8], votes)[0].offset, 0);
+  assert.equal(analyze(a, [0, 5, 10], votes)[0].offset, 0);
   assert.equal(analyze(a, [0, 10], votes)[1].level, first.level);
 });
 

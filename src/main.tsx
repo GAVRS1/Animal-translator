@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import {
   analyze,
+  conflict,
   rate,
   restoreLabels,
   type Votes,
@@ -28,6 +29,26 @@ import { Pet } from "./Pet";
 
 import "./style.css";
 const storage = "lapa:feedback:v1";
+const logKey = "lapa:changes:v1";
+type Change = { id: string; before: number; after: number };
+function readChanges(): Change[] {
+  try {
+    const history = JSON.parse(localStorage.getItem(logKey) || "[]");
+    if (Array.isArray(history))
+      return history
+        .filter(
+          (item) =>
+            typeof item?.id === "string" &&
+            [item.before, item.after].every(
+              (v) => Number.isInteger(v) && Math.abs(v) <= 2,
+            ),
+        )
+        .slice(0, 20);
+  } catch {
+    /* A broken log must not hide valid feedback. */
+  }
+  return [];
+}
 function restore() {
   try {
     const x = JSON.parse(localStorage.getItem(storage) || "{}");
@@ -72,10 +93,36 @@ function App({ db }: { db: Animal[] }) {
       votes,
     ),
     best = results[0];
-  function persist(next: Votes) {
+  const pair = conflict(a, signals);
+  const shared =
+    best && results.filter((r) => r.score === best.score).length > 1;
+  const topTie =
+    best &&
+    results
+      .slice(1)
+      .some(
+        (r) =>
+          r.level === best.level &&
+          r.score + r.offset === best.score + best.offset,
+      );
+  const clarification = pair
+    ? "Вы отметили «" +
+      pair.join("» и «") +
+      "». Уточните, что происходило в один и тот же момент. Если поведение менялось, разберите каждый эпизод отдельно."
+    : !signals.length
+      ? "Отметьте, что делает питомец. Можно выбрать несколько вариантов."
+      : n === 5 && signals.includes(7) && !best
+        ? "Черепаха может прятаться по разным причинам. Есть ли рядом другая черепаха? Если да, отметьте, как они взаимодействуют."
+        : signals.length === 1 && ctx < 0
+          ? "Одного признака мало. Что ещё делает питомец и что происходит рядом?"
+          : "Пока ни одна версия не подходит. Проверьте признаки или уточните ситуацию.";
+  const [changes, setChanges] = useState(readChanges);
+  function persist(next: Votes, log: Change[] = []) {
+    setChanges(log);
     save(next);
     try {
       localStorage.setItem(storage, JSON.stringify(next));
+      localStorage.setItem(logKey, JSON.stringify(log));
       fail(false);
     } catch {
       fail(true);
@@ -116,7 +163,16 @@ function App({ db }: { db: Animal[] }) {
   }
   function vote(d: number) {
     const next = rate(votes, best.id, d);
-    persist(next);
+    const after = next[best.id];
+    persist(
+      next,
+      after === best.offset
+        ? changes
+        : [{ id: best.id, before: best.offset, after }, ...changes].slice(
+            0,
+            20,
+          ),
+    );
     tell(
       next[best.id] === best.offset
         ? "Вы уже поставили предельную оценку"
@@ -212,11 +268,7 @@ function App({ db }: { db: Animal[] }) {
               <h2>Что происходит вокруг?</h2>
               {group(a.contexts, true)}
               <p className="hint mobileOnly" role="status">
-                {!signals.length
-                  ? "Выберите, что делает питомец"
-                  : !best
-                    ? "Добавьте ещё один признак или выберите ситуацию"
-                    : "Перевод готов"}
+                {best ? "Перевод готов" : clarification}
               </p>
             </div>
           </section>
@@ -235,7 +287,13 @@ function App({ db }: { db: Animal[] }) {
                 className="hero"
               >
                 <Pet n={n} mood={best?.mood} />
-                <div>{best ? best.title : "Пока непонятно"}</div>
+                <div>
+                  {best
+                    ? best.title
+                    : pair
+                      ? "Признаки расходятся"
+                      : "Пока непонятно"}
+                </div>
               </motion.div>
             </div>
             <article>
@@ -246,6 +304,16 @@ function App({ db }: { db: Animal[] }) {
               </p>
               {best ? (
                 <>
+                  {topTie ? (
+                    <p className="sub">
+                      Несколько версий делят первое место. Сравните их ниже.
+                    </p>
+                  ) : shared ? (
+                    <p className="sub">
+                      По признакам есть равные версии. Порядок показан с учётом
+                      ваших оценок.
+                    </p>
+                  ) : null}
                   <p>{best.detail}</p>
                   <div className="confidence">
                     <span>Уверенность</span>
@@ -261,6 +329,10 @@ function App({ db }: { db: Animal[] }) {
                       </span>
                     </strong>
                   </div>
+                  <p className="scale">
+                    Шкала показывает, насколько признаки совпали с правилом. Это
+                    не вероятность.
+                  </p>
                   <details>
                     <summary>
                       Почему такой перевод? <ChevronDown />
@@ -268,23 +340,33 @@ function App({ db }: { db: Animal[] }) {
                     <p>
                       Чем больше баллов, тем лучше подходит версия. Уверенность
                       низкая при 2–4 баллах, средняя при 5–6 и высокая от 7.
-                      Ваши оценки влияют только на порядок версий.
+                      Если признак противоречит версии на два балла или больше,
+                      мы её исключаем. Ваши оценки влияют только на порядок
+                      версий.
                     </p>
                     {results.map((r) => (
                       <div className="math" key={r.id}>
                         <strong>{r.title}</strong>
+                        <p>{r.reason}</p>
                         {r.parts.map((p) => (
                           <div key={p.name}>
-                            {p.name} <span>{signed(p.points)}</span>
+                            <span>
+                              {p.context ? "Ситуация" : "Признак"} · {p.name}
+                            </span>{" "}
+                            <span>{signed(p.points)}</span>
                           </div>
                         ))}
                         <div>
-                          С учётом оценок{" "}
+                          Итог с оценками{" "}
                           <span>
-                            {r.score} + ({signed(r.offset)}) ={" "}
-                            {r.score + r.offset}
+                            {r.score} {r.offset < 0 ? "−" : "+"}{" "}
+                            {Math.abs(r.offset)} = {r.score + r.offset}
                           </span>
                         </div>
+                        <a href={a.url} target="_blank" rel="noreferrer">
+                          {a.source} · {r.section}
+                          <ArrowUpRight />
+                        </a>
                       </div>
                     ))}
                   </details>
@@ -307,13 +389,7 @@ function App({ db }: { db: Animal[] }) {
                   )}
                 </>
               ) : (
-                <p>
-                  {signals.length === 0
-                    ? "Отметьте, что делает питомец. Можно выбрать несколько вариантов."
-                    : signals.length === 1 && ctx < 0
-                      ? "Одного признака мало. Что ещё делает питомец и что происходит рядом?"
-                      : "Пока ни одна версия не подходит. Попробуйте уточнить, что происходило в этот момент."}
-                </p>
+                <p>{clarification}</p>
               )}
               <a href={a.url} target="_blank" rel="noreferrer">
                 <BookOpen />
@@ -395,9 +471,25 @@ function App({ db }: { db: Animal[] }) {
                 большей суммой баллов. Оценка действует только для тех же
                 признаков и ситуации в этом браузере.
               </p>
+              {changes.length > 0 && (
+                <details>
+                  <summary>
+                    Последние изменения <ChevronDown />
+                  </summary>
+                  {changes.map((c, i) => (
+                    <div className="math" key={i}>
+                      {c.id.replace(":", " · ")}
+                      <strong>
+                        {signed(c.before)} → {signed(c.after)}
+                      </strong>
+                    </div>
+                  ))}
+                </details>
+              )}
+              {Object.keys(votes).length > 0 && <h3>Текущие оценки</h3>}{" "}
               {Object.entries(votes).map(([id, v]) => (
                 <div className="math" key={id}>
-                  {id} <strong>{signed(v)}</strong>
+                  {id.replace(":", " · ")} <strong>{signed(v)}</strong>
                 </div>
               ))}
               {!Object.keys(votes).length && (
@@ -435,6 +527,12 @@ function Load() {
         </button>
       </main>
     );
-  return db ? <App db={db} /> : null;
+  return db ? (
+    <App db={db} />
+  ) : (
+    <div className="boot" role="status">
+      Загружаем справочник…
+    </div>
+  );
 }
 createRoot(document.getElementById("root")!).render(<Load />);

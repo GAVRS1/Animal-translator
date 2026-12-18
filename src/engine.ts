@@ -1,24 +1,33 @@
 import type data from "./data.json";
 export type Animal = (typeof data)[number];
 export type Votes = Record<string, number>;
+// Only compare signals observed at the same moment.
+export function conflict(a: Animal, chosen: number[]) {
+  return a.conflicts
+    .find((pair) => pair.every((i) => chosen.includes(i)))
+    ?.map((i) => a.signals[i]);
+}
 export function analyze(a: Animal, chosen: number[], votes: Votes) {
   const ids = [...new Set(chosen)].sort((a, b) => a - b);
   const labels = [...a.signals, ...a.contexts];
   const key = a.name + ":" + ids.map((i) => labels[i]).join(", ");
-  if (ids.length < 2) return [];
+  if (ids.length < 2 || conflict(a, ids)) return [];
   return a.rules
     .map((rule, i) => {
       const parts = ids.map((id) => ({
         name: labels[id],
+        context: id >= a.signals.length,
         points: rule.weights[id],
       }));
       const score = parts.reduce((sum, p) => sum + p.points, 0);
       const level = score >= 7 ? 3 : score >= 5 ? 2 : 1;
       const id = key + " → " + rule.title;
       const offset = votes[id] || 0;
-      const supported = ids.some(
-        (j) => j < a.signals.length && rule.weights[j] > 0,
-      );
+      // Never let extra positives or feedback override a veto or a missing prerequisite.
+      const supported =
+        !parts.some((p) => p.points <= -2) &&
+        rule.requires.every((group) => group.some((id) => ids.includes(id))) &&
+        ids.some((j) => j < a.signals.length && rule.weights[j] > 0);
       return { ...rule, score, level, id, offset, parts, supported, i };
     })
     .filter((r) => r.supported && r.score >= 2)

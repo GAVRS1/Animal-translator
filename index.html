@@ -17,6 +17,49 @@
           document.documentElement.classList.add("returning");
       } catch {}
     </script>
+    <style>
+      body {
+        margin: 0;
+        background: #f7f7f0;
+      }
+      .boot {
+        display: grid;
+        place-content: center;
+        justify-items: center;
+        gap: 12px;
+        min-height: 100svh;
+        padding: 20px;
+        text-align: center;
+        color: #146952;
+        font:
+          600 16px "Shantell Sans",
+          sans-serif;
+      }
+      .boot a {
+        color: inherit;
+      }
+      .boot[hidden] {
+        display: none;
+      }
+    </style>
+    <script>
+      window.addEventListener(
+        "error",
+        (event) => {
+          if (
+            event.target?.matches?.('script[type="module"]') ||
+            event instanceof ErrorEvent
+          ) {
+            const fallback = document.getElementById("startup-error");
+            if (fallback) {
+              document.getElementById("startup").hidden = true;
+              fallback.hidden = false;
+            }
+          }
+        },
+        true,
+      );
+    </script>
   </head>
   <body>
     <div
@@ -175,7 +218,12 @@
         >
       </div>
     </div>
-    <div id="root" inert></div>
+    <div id="root" inert>
+      <div class="boot" id="startup" role="status">Открываем ЛАПУ…</div>
+      <div class="boot" id="startup-error" role="alert" hidden>
+        Не удалось открыть переводчик.<a href="">Попробовать снова</a>
+      </div>
+    </div>
     <script>
       {
         const intro = document.getElementById("intro");
