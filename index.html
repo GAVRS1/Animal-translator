@@ -9,14 +9,46 @@
     <link rel="icon" type="image/svg+xml" href="/lapa.svg" />
     <meta name="theme-color" content="#146952" />
     <title>Лапа — переводчик животных</title>
+    <script>
+      // Decide before first paint so returning visitors never see the introduction.
+      try {
+        if (localStorage.getItem("lapa:welcome") === "seen")
+          document.documentElement.classList.add("returning");
+      } catch {}
+    </script>
   </head>
   <body>
-    <div id="intro" role="status">
+    <div
+      id="intro"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Знакомство с ЛАПА"
+    >
       <style>
         body {
           margin: 0;
         }
+        .returning #intro {
+          display: none;
+        }
+        #intro button {
+          display: inline-flex;
+          font: 700 15px system-ui;
+          color: #fff;
+          background: #146952;
+          padding: 14px 30px;
+          border-radius: 30px;
+          border: none;
+          cursor: pointer;
+          margin: 12px auto;
+        }
+        #intro small {
+          display: block;
+          color: #526960;
+          font: 14px/1.5 system-ui;
+        }
         #intro {
+          cursor: pointer;
           position: fixed;
           inset: 0;
           display: grid;
@@ -40,6 +72,7 @@
           font-size: 48px;
           letter-spacing: -0.05em;
           font-weight: 900;
+          font-style: italic;
         }
         #intro p {
           font-size: 18px;
@@ -63,7 +96,8 @@
         }
         .steps img + img {
           top: 43px;
-          animation-delay: -1.5s; margin-left: 20px;
+          animation-delay: -1.5s;
+          margin-left: 20px;
           transform: rotate(100deg);
         }
         @keyframes walk {
@@ -129,10 +163,40 @@
         <div class="steps" aria-hidden="true">
           <img src="/step.svg" alt="" /><img src="/step.svg" alt="" />
         </div>
+        <button type="button">Продолжить</button>
+        <small>Коснитесь экрана или нажмите любую клавишу</small>
         <noscript>Включите JavaScript для работы переводчика.</noscript>
       </div>
     </div>
-    <div id="root"></div>
+    <div id="root" inert></div>
+    <script>
+      {
+        const intro = document.getElementById("intro");
+        const root = document.getElementById("root");
+        function enter(event) {
+          event?.preventDefault();
+          window.removeEventListener("keydown", enter);
+          intro.remove();
+          root.inert = false;
+          if (event) {
+            try {
+              localStorage.setItem("lapa:welcome", "seen");
+            } catch {}
+            root.querySelector("main")?.focus({ preventScroll: true });
+          }
+        }
+        if (document.documentElement.classList.contains("returning")) enter();
+        else {
+          intro.querySelector("button").focus({ preventScroll: true });
+          window.addEventListener("keydown", enter);
+          intro.addEventListener("mousedown", event => {
+            if (event.button === 1) enter(event);
+          });
+          for (const name of ["click", "auxclick", "contextmenu"])
+            intro.addEventListener(name, enter);
+        }
+      }
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

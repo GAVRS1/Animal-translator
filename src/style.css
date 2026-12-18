@@ -34,12 +34,10 @@ footer {
 }
 .brand {
   font-size: 27px;
-  font-weight: 850;
+  font-weight: 900;
   letter-spacing: -1px;
 }
-.brand i,
-.pet i,
-b {
+.pet i {
   display: grid;
   place-items: center;
   background: var(--green);
@@ -77,10 +75,7 @@ svg.lucide {
   height: 18px;
   flex-shrink: 0;
 }
-.brand svg.lucide {
-  width: 25px;
-  height: 25px;
-}
+
 h1 {
   font-size: clamp(29px, 4vw, 46px);
   letter-spacing: -0.05em;
@@ -115,13 +110,7 @@ h2 {
 .observe h2 {
   margin-top: 27px;
 }
-b {
-  background: #e5f4ec;
-  color: var(--green);
-  font-size: 14px;
-  width: 28px;
-  height: 28px;
-}
+
 .muted {
   padding: 4px;
   color: #657771;
@@ -327,11 +316,7 @@ dialog::backdrop {
     font-size: 20px;
     gap: 5px;
   }
-  .brand i {
-    width: 31px;
-    height: 31px;
-    border-radius: 10px;
-  }
+
   nav button {
     padding: 9px 5px;
     border: none;
@@ -524,11 +509,13 @@ header {
   padding-top: env(safe-area-inset-top);
 }
 nav .brand {
+  font-family: system-ui, sans-serif;
+  font-style: italic;
   background: none;
   border: none;
   padding: 0;
   letter-spacing: -0.05em;
-  font-weight: 850;
+  font-weight: 900;
   font-size: 25px;
 }
 .brand img {
@@ -634,9 +621,7 @@ dialog {
     margin: 15px 0 10px;
     line-height: 1.3;
   }
-  .observe b {
-    flex: none;
-  }
+
   .observe .flex-wrap {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -742,3 +727,4 @@ dialog {
     min-height: 44px;
   }
 }
+

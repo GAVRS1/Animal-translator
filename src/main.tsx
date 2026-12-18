@@ -163,9 +163,7 @@ function App({ db }: { db: Animal[] }) {
           <section className="box">
             <div className="choose">
               <div className="flex justify-between items-center">
-                <h2>
-                  <b>1</b>Кто ваш питомец?
-                </h2>
+                <h2>Кто ваш питомец?</h2>
                 <button className="muted" onClick={() => clear()}>
                   <RotateCcw />
                   Очистить
@@ -202,13 +200,11 @@ function App({ db }: { db: Animal[] }) {
                 </button>
               </div>
               <h2>
-                <b>2</b>Что делает{" "}
+                Что делает{" "}
                 {n === 5 ? "красноухая черепаха" : a.name.toLowerCase()}?
               </h2>
               {group(a.signals)}
-              <h2>
-                <b>3</b>В какой ситуации?
-              </h2>
+              <h2>В какой ситуации?</h2>
               {group(a.contexts, true)}
               <p className="hint mobileOnly" role="status">
                 {!signals.length
@@ -422,16 +418,7 @@ function Load() {
   const [db, ready] = useState<Animal[]>(),
     [failed, fail] = useState(false);
   useEffect(() => {
-    const delay = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-      ? 0
-      : Math.max(0, 2100 - performance.now());
-    Promise.all([
-      import("./data.json"),
-      new Promise((resolve) => setTimeout(resolve, delay)),
-    ])
-      .then(([m]) => ready(m.default))
-      .catch(() => fail(true))
-      .finally(() => document.getElementById("intro")?.remove());
+    import("./data.json").then((m) => ready(m.default)).catch(() => fail(true));
   }, []);
   if (failed)
     return (
